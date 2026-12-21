@@ -101,6 +101,7 @@ Given X1, X2, X3, X4. Open `/`.
 | F-6.5 | drawer open | `j`/`k`, ↓/↑, `p`/`r`/`t`, `?`, Esc | next/previous agent; tabs; the key list; Esc closes and restores the hash to the run | F-6.5 keys: j/k and arrows step agents, p/r/t switch tabs, ? lists keys, Esc closes and restores the hash |
 | F-6.6 | runs opened in turn | Back / Forward, or paste a hash | moves between runs; a pasted hash opens the same run and agent | F-6.6 Back and Forward move between runs, a pasted link opens the run and agent |
 | F-6.7 | a workflow agent whose transcript opens with the harness's `[Workflow harness — user request]` then `[Workflow harness — computed task]` | open its Task tab | **Task** shows the computed task, unwrapped (no header, no two-space indent), not the workflow's request; in **Transcript** the request folds as a "workflow user request" note | F-6.7 a workflow agent's task is its computed task, not the relayed request |
+| F-6.8 | drawer open | click another agent's card; click elsewhere outside the drawer; select text outside it | another card switches the drawer to that agent; any other click outside closes it and restores the hash to the run, as Esc does; a click that ends a text selection leaves it open | F-6.8 a click outside the drawer closes it, a card switches it, a selection keeps it |
 
 ## 7. CLI batch (big run)
 

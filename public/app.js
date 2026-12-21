@@ -630,6 +630,11 @@ const ACTS = {
       : navigator.clipboard.writeText(agentOf(agentSel).resume);
     Promise.resolve(done).then(() => flash(el, d.icon)).catch(() => {}); },
 };
-document.addEventListener("click", (e) => { const el = e.target.closest?.("[data-act]"); if (el && ACTS[el.dataset.act]) ACTS[el.dataset.act](el.dataset, el, e); });
+// A click outside the open drawer closes it, as Esc does, unless it opens an agent (the drawer then shows that one)
+// or ends a text selection, so text on the page can still be selected and copied.
+const OPENS_AGENT = new Set(["agent", "hit", "step"]);
+document.addEventListener("click", (e) => { const el = e.target.closest?.("[data-act]");
+  if (agentSel && !e.target.closest?.("#drawer, #keys") && !OPENS_AGENT.has(el?.dataset.act) && !String(getSelection()).trim()) closeDrawer();
+  if (el && ACTS[el.dataset.act]) ACTS[el.dataset.act](el.dataset, el, e); });
 document.addEventListener("input", (e) => { const k = e.target.dataset?.input;
   if (k === "search") setSearch(e.target.value); else if (k === "batchq") setBatchQ(e.target.value); });

@@ -44,7 +44,7 @@ The design puts the answer to each question one level deeper than the one before
 - **Sidebar (300 px).** Brand (click = home), notifications bell, theme switch, search, kind filter (**All · Sessions · Agents · Workflows · CLI**; Agents are the sessions that launched subagents), format warning, run list, transcript hits. Each row: name, status (pulsing badge when running, else ✓ ✕ ■), "N of M going", kind, marks, time, project folder kept to its end.
 - **Marks.** A session that launched subagents carries a small fan-out icon, one that launched workflows the phase-columns icon (the workflow board's shape), each with a tooltip ("Launched 4 subagents"). They show in every filter, so a session that did more than talk is recognisable in All without filtering. Line icons, like the rest.
 - **Main.** Home, or one run.
-- **Drawer.** Up to 880 px, over the main area: title, state, resume / previous / next / keys / close, one meta line, tabs Task · Result · Transcript.
+- **Drawer.** Up to 880 px, over the main area: title, state, resume / previous / next / keys / close, one meta line, tabs Task · Result · Transcript. A click outside it closes it, as Esc and the close button do; a click on another agent shows that one instead.
 
 ## Session view
 

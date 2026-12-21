@@ -4,6 +4,7 @@ What changed for people using Flowscope, by version. Versions follow semver; bef
 
 ## Unreleased
 
+- A click outside the agent drawer closes it, as Esc does; before, only the close button or Esc did. Clicking another agent still switches to it, and selecting text on the page leaves the drawer open.
 - A workflow agent's **Task** tab shows its own task again. Workflow agents now open with the whole workflow's request relayed by the harness, then their computed task; Flowscope showed the relayed request, so every agent's Task looked the same. The request now folds in the transcript as a "workflow user request" note, and both lose the harness's header and indent.
 
 ## 0.2.0
