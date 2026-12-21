@@ -95,11 +95,13 @@ Given X1, X2, X3, X4. Open `/`.
 | ID | Given | When | Then | Test |
 |---|---|---|---|---|
 | F-6.1 | a run open | click a card | the drawer opens on **Result** when there is one, else **Transcript**; the hash becomes `#<session>/<runId>/<agentId>` | F-6.1 F-6.2 R-U7 the drawer opens on Result or Transcript, tabs and transcript filters work and are kept |
-| F-6.2 | drawer open | switch tabs and filters | **Task** shows the first prompt; **Transcript** shows the task row, agent text as Markdown, and tool rows with name, label, duration, output line count; errors red. Filters **All / Agent only / Errors** work and are remembered (R-U7) | F-6.1 F-6.2 R-U7 the drawer opens on Result or Transcript, tabs and transcript filters work and are kept |
+| F-6.2 | drawer open | switch tabs and filters | **Task** shows the agent's task (F-6.7); **Transcript** shows the task row, agent text as Markdown, and tool rows with name, label, duration, output line count; errors red. Filters **All / Agent only / Errors** work and are remembered (R-U7) | F-6.1 F-6.2 R-U7 the drawer opens on Result or Transcript, tabs and transcript filters work and are kept |
 | F-6.3 | a transcript | expand a tool row | Input as labelled fields; Output as a table or pretty JSON for JSON, Markdown for prose tools, code highlighted by file extension (R-L24) | F-6.3 a tool row opens to labelled input and highlighted output |
 | F-6.4 | a transcript | click a step's link button | copies a URL ending `/<step>`; opening it scrolls to and opens that step, highlighted | F-6.4 a step's link button copies a link that opens that step |
 | F-6.5 | drawer open | `j`/`k`, ↓/↑, `p`/`r`/`t`, `?`, Esc | next/previous agent; tabs; the key list; Esc closes and restores the hash to the run | F-6.5 keys: j/k and arrows step agents, p/r/t switch tabs, ? lists keys, Esc closes and restores the hash |
 | F-6.6 | runs opened in turn | Back / Forward, or paste a hash | moves between runs; a pasted hash opens the same run and agent | F-6.6 Back and Forward move between runs, a pasted link opens the run and agent |
+| F-6.7 | a workflow agent whose transcript opens with the harness's `[Workflow harness — user request]` then `[Workflow harness — computed task]` | open its Task tab | **Task** shows the computed task, unwrapped (no header, no two-space indent), not the workflow's request; in **Transcript** the request folds as a "workflow user request" note | F-6.7 a workflow agent's task is its computed task, not the relayed request |
+| F-6.8 | drawer open | click another agent's card; click elsewhere outside the drawer; select text outside it | another card switches the drawer to that agent; any other click outside closes it and restores the hash to the run, as Esc does; a click that ends a text selection leaves it open | F-6.8 a click outside the drawer closes it, a card switches it, a selection keeps it |
 
 ## 7. CLI batch (big run)
 

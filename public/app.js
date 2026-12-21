@@ -494,6 +494,9 @@ function renderIn(u, acts = "") {
   });
   return rows.length ? `<div class="io-h">Input${acts}</div>${rows.join("")}` : "";
 }
+// The agent's task: its own prompt. In a workflow that is the "computed task"; the relayed "user request" before it
+// is the whole workflow's request, the same for every agent, so it is context, not this agent's task.
+const taskOf = (ev) => ev.find((e) => e.kind === "prompt" && e.frame === "computed task") ?? ev.find((e) => e.kind === "prompt" && !e.frame);
 function transcriptHTML(ev, live) {
   outs = [];
   const results = new Map(ev.filter((e) => e.kind === "output" && e.for).map((e) => [e.for, e]));
@@ -509,12 +512,15 @@ function transcriptHTML(ev, live) {
     <span class="small">${units.filter((u) => u.kind === "tool").length} tool calls${units.some((u) => u.out?.error) ? ` · <span class="w-red">${units.filter((u) => u.out?.error).length} errors</span>` : ""}</span></div>`;
   const stepLink = (u) => copyBtn("step", units.indexOf(u), "Copy a link to this step", "link");
   const idOf = (u) => `id="step-${units.indexOf(u)}"`;
+  const task = taskOf(units);
   return bar + shown.map((u) => {
+    if (u.kind === "prompt" && u.frame && u !== task)
+      return `<details ${idOf(u)} class="call note"><summary><span class="chip">workflow ${esc(u.frame)}</span><span class="lbl" dir="auto">${esc(u.text.split("\n").find((l) => l.trim()) ?? "")}</span><span class="meta">${nLines(u.text)}</span></summary><div class="io brief">${md(u.text)}</div></details>`;
     // Later "prompts" that are system notes (reminders, notifications) are context, not the task: shown folded.
-    if (u.kind === "prompt" && u !== units.find((x) => x.kind === "prompt") && /^\s*<[a-z-]+>/.test(u.text))
+    if (u.kind === "prompt" && u !== task && /^\s*<[a-z-]+>/.test(u.text))
       return `<details ${idOf(u)} class="call note"><summary><span class="chip">${esc(u.text.match(/<([a-z-]+)>/)[1])}</span><span class="lbl small">${esc(u.text.replace(/<[^>]+>/g, " ").trim().slice(0, 120))}</span><span class="meta"></span></summary><div class="io"><pre class="in" dir="auto">${esc(u.text)}</pre></div></details>`;
     // Messages after the task (one sent mid-run, an image) are messages, not a second task.
-    if (u.kind === "prompt" && u !== units.find((x) => x.kind === "prompt"))
+    if (u.kind === "prompt" && u !== task)
       return `<details ${idOf(u)} class="call note"><summary><span class="chip">message</span><span class="lbl" dir="auto">${esc(u.text.split("\n").find((l) => l.trim()) ?? "")}</span><span class="meta">${nLines(u.text)}</span></summary><div class="io brief">${md(u.text)}</div></details>`;
     if (u.kind === "prompt") return `<details ${idOf(u)} class="call task"><summary><span class="chip">task</span><span class="lbl" dir="auto">${esc(u.text.split("\n").find((l) => l.trim())?.replace(/^#+\s*/, "") ?? "")}</span><span class="meta">${nLines(u.text)}</span></summary><div class="io brief">${md(u.text)}</div></details>`;
     if (u.kind === "text") return `<div ${idOf(u)} class="ev say">${md(u.text)}</div>`;
@@ -554,7 +560,7 @@ async function renderDrawer() {
   if (tab === "task") {
     // The prompt the agent was given: the first message of its transcript, fetched once.
     let t = taskCache.get(a.agentId);
-    if (t == null) { const ev = await (await fetch(`/api/agent?${q(sel)}&a=${a.agentId}`)).json(); t = ev.find((e) => e.kind === "prompt")?.text ?? ""; taskCache.set(a.agentId, t); }
+    if (t == null) { const ev = await (await fetch(`/api/agent?${q(sel)}&a=${a.agentId}`)).json(); t = taskOf(ev)?.text ?? ""; taskCache.set(a.agentId, t); }
     if (agentSel !== a.agentId || tab !== "task") return;
     setHTML(body, t ? `<div class="brief">${md(t)}</div>` : `<div class="empty">No task found</div>`); return;
   }
@@ -624,6 +630,11 @@ const ACTS = {
       : navigator.clipboard.writeText(agentOf(agentSel).resume);
     Promise.resolve(done).then(() => flash(el, d.icon)).catch(() => {}); },
 };
-document.addEventListener("click", (e) => { const el = e.target.closest?.("[data-act]"); if (el && ACTS[el.dataset.act]) ACTS[el.dataset.act](el.dataset, el, e); });
+// A click outside the open drawer closes it, as Esc does, unless it opens an agent (the drawer then shows that one)
+// or ends a text selection, so text on the page can still be selected and copied.
+const OPENS_AGENT = new Set(["agent", "hit", "step"]);
+document.addEventListener("click", (e) => { const el = e.target.closest?.("[data-act]");
+  if (agentSel && !e.target.closest?.("#drawer, #keys") && !OPENS_AGENT.has(el?.dataset.act) && !String(getSelection()).trim()) closeDrawer();
+  if (el && ACTS[el.dataset.act]) ACTS[el.dataset.act](el.dataset, el, e); });
 document.addEventListener("input", (e) => { const k = e.target.dataset?.input;
   if (k === "search") setSearch(e.target.value); else if (k === "batchq") setBatchQ(e.target.value); });

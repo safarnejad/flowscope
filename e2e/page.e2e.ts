@@ -295,6 +295,26 @@ test("F-6.1 F-6.2 R-U7 the drawer opens on Result or Transcript, tabs and transc
   await expect(page.locator(".dtabs button.on")).toContainText("Transcript");
 });
 
+test("F-6.8 a click outside the drawer closes it, a card switches it, a selection keeps it", async ({ page }) => {
+  const r = await open(page, "checkout-review");
+  const cards = page.locator(".card"), drawer = page.locator("#drawer");
+  await cards.first().click();
+  await expect(drawer).toHaveClass(/open/);
+  const second = await cards.nth(1).getAttribute("data-agent");
+  await cards.nth(1).click();
+  await expect(drawer).toHaveClass(/open/);
+  expect(new URL(page.url()).hash).toBe(`#${hashOf(r)}/${second}`);
+  // Selecting the run's description and letting go keeps the drawer open.
+  const desc = page.locator("#main header .small").first();
+  await desc.selectText();
+  await desc.click();
+  await expect(drawer).toHaveClass(/open/);
+  await page.evaluate(() => getSelection()?.removeAllRanges());
+  await page.locator("#main header h2").click({ position: { x: 5, y: 5 } });
+  await expect(drawer).not.toHaveClass(/open/);
+  expect(new URL(page.url()).hash).toBe(`#${hashOf(r)}`);
+});
+
 test("F-6.3 a tool row opens to labelled input and highlighted output", async ({ page }) => {
   const r = await open(page, "checkout-review");
   const id = (await api(`/api/run?p=${encodeURIComponent(r.projectKey)}&s=${r.session}&r=${r.runId}`)).agents[0].agentId;
