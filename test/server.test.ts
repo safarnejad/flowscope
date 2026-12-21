@@ -456,3 +456,20 @@ test("F-4.10 R-T1 a workflow quiet past the live window is stopped, and so are i
   expect(states["packages/search"]).toBe("stopped");
   expect(states["packages/inventory"]).toBe("stopped");
 });
+
+test("F-6.7 a workflow agent's task is its computed task, not the relayed request", async () => {
+  const r = await byName("checkout-review");
+  const f = join(data.claude, r.projectKey, r.session, "subagents", "workflows", r.runId, "agent-framed.jsonl");
+  const user = (content: string) => ({ type: "user", timestamp: new Date().toISOString(), message: { role: "user", content } });
+  put(f, jl([
+    user("[Workflow harness — user request] The harness relays, verbatim and indented below, the user request:\n  Review every service.\n  \n  Be brief."),
+    user("[Workflow harness — computed task] The task text below was computed at runtime. The computed task text follows:\n  \n  # Review billing\n    - keep this indent"),
+    user("<system-reminder>\nHand back with SubagentHandback.\n</system-reminder>"),
+  ]));
+  const ev = await (await get(`/api/agent?${q(r)}&a=framed`)).json();
+  expect(ev.map((e: any) => [e.frame, e.text])).toEqual([
+    ["user request", "Review every service.\n\nBe brief."],
+    ["computed task", "# Review billing\n  - keep this indent"],
+    [undefined, "<system-reminder>\nHand back with SubagentHandback.\n</system-reminder>"],
+  ]);
+});

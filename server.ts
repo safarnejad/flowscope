@@ -877,15 +877,25 @@ function transcript(l: Loc, agentId: string) {
 // A transcript is followed as it grows: an open live session is read on from where the last poll stopped, not
 // parsed again whole every few seconds (R-C4). Only the last few opened are kept (R-L12).
 const transcripts = new Map<string, { key: string; st: Followed<any> }>();
+// A workflow agent's first messages come framed by the harness: "[Workflow harness — user request] …" relays the
+// request that started the whole workflow, "[Workflow harness — computed task] …" is this agent's own task. Each is a
+// one-line header, then the text indented by two spaces. The frame is kept as `frame` and the text unwrapped.
+function unframe(t: string): { text: string; frame?: string } {
+  const m = t.match(/^\[Workflow harness — ([a-z ]+)\][^\n]*\n/);
+  if (!m) return { text: t };
+  return { frame: m[1], text: t.slice(m[0].length).split("\n").map((l) => l.replace(/^ {2}/, "")).join("\n").trim() };
+}
+const userPrompt = (text: string, ts: string) => ({ kind: "prompt", ...unframe(text), ts });
+
 function claudeTranscript(f: string) {
   const ev = follow<any[]>("transcript", f, () => [], undefined, (out, l) => {
     let x: any; try { x = JSON.parse(l); } catch { return; }
     if (x.type !== "user" && x.type !== "assistant") return;
     const c = x.message?.content;
     const ts = x.timestamp;
-    if (typeof c === "string") { out.push({ kind: x.type === "user" ? "prompt" : "text", text: c, ts }); return; }
+    if (typeof c === "string") { out.push(x.type === "user" ? userPrompt(c, ts) : { kind: "text", text: c, ts }); return; }
     for (const p of Array.isArray(c) ? c : []) {
-      if (p.type === "text") out.push({ kind: x.type === "user" ? "prompt" : "text", text: p.text, ts });
+      if (p.type === "text") out.push(x.type === "user" ? userPrompt(p.text, ts) : { kind: "text", text: p.text, ts });
       else if (p.type === "tool_use") out.push({ kind: "tool", id: p.id, name: p.name, desc: p.input?.description, cmd: p.input?.command,
         text: toolHint(p.input), input: JSON.stringify(p.input, null, 2), ts });
       else if (p.type === "tool_result") {

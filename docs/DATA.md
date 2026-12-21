@@ -94,7 +94,7 @@ An unknown workflow or session with valid names is not an error: `/api/run` answ
 
 | `kind` | Fields | Shown as |
 |---|---|---|
-| `prompt` | `text`, `ts` | first: the **task** row (also the Task tab); later ones: **message** rows, or folded system notes when the text starts with a tag like `<system-reminder>` |
+| `prompt` | `text`, `ts`, `frame` (workflow agents only: `user request` or `computed task`, from the harness's `[Workflow harness — …]` header, which is cut off and the text unindented) | the task: the `computed task` if there is one, else the first prompt without a frame; it is the **task** row and the Task tab. A `user request` (the whole workflow's request, the same for every agent) folds as a "workflow user request" note; later ones: **message** rows, or folded system notes when the text starts with a tag like `<system-reminder>` |
 | `text` | `text`, `ts` | the agent's words, as Markdown |
 | `tool` | `id`, `name`, `text` (hint), `input` (JSON text or raw), `desc`, `cmd`, `ts` | a folded row: tool name, description or shortened command/path, duration, output size, status |
 | `output` | `for` (tool id), `text` (cut per R-L5), `error`, `images` (data URLs, R-S10, R-L6), `ts` | folded into its tool's row; shown alone only if its tool call is missing |
